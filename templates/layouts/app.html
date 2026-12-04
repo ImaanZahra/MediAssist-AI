@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MediAssist AI{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+<div class="flex min-h-screen">
+
+  <aside class="w-64 bg-white border-r flex flex-col fixed inset-y-0 left-0">
+    <div class="px-5 py-5 flex items-center gap-2">
+      <div class="w-9 h-9 rounded-lg bg-teal-700 text-white flex items-center justify-center">
+        <i data-lucide="plus" class="w-5 h-5"></i>
+      </div>
+      <span class="font-bold text-lg">MediAssist <span class="text-teal-700">AI</span></span>
+    </div>
+
+    <nav class="px-3 flex-1 overflow-y-auto space-y-1">
+      {% url 'dashboard:home' as home_url %}
+      {% url 'profile' as profile_url %}
+      {% url 'records:medical_info' as medinfo_url %}
+
+      {% if user.role == 'doctor' %}
+        <p class="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wide text-gray-400">Clinical work</p>
+        {% include "layouts/_nav_item.html" with label="Dashboard" icon="layout-grid" href=home_url active=on_home %}
+        {% include "layouts/_nav_item.html" with label="Review Queue" icon="list-checks" %}
+        {% include "layouts/_nav_item.html" with label="Patients" icon="users" %}
+        {% include "layouts/_nav_item.html" with label="Reports" icon="file-text" %}
+        {% include "layouts/_nav_item.html" with label="Notifications" icon="bell" %}
+      {% else %}
+        <p class="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wide text-gray-400">Your health</p>
+        {% include "layouts/_nav_item.html" with label="Dashboard" icon="layout-grid" href=home_url active=on_home %}
+        {% include "layouts/_nav_item.html" with label="Allergies & Meds" icon="pill" href=medinfo_url %}
+        {% include "layouts/_nav_item.html" with label="X-ray Analysis" icon="scan" %}
+        {% include "layouts/_nav_item.html" with label="AI Reports" icon="file-text" %}
+        {% include "layouts/_nav_item.html" with label="Medical Records" icon="folder" %}
+        {% include "layouts/_nav_item.html" with label="AI Medical Assistant" icon="message-square" %}
+        {% include "layouts/_nav_item.html" with label="Find a Specialist" icon="stethoscope" %}
+        {% include "layouts/_nav_item.html" with label="Notifications" icon="bell" %}
+      {% endif %}
+    </nav>
+
+    <div class="px-3 py-3 border-t space-y-1">
+      {% include "layouts/_nav_item.html" with label="My Profile" icon="user" href=profile_url active=on_profile %}
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-600 hover:bg-gray-50">
+          <i data-lucide="log-out" class="w-5 h-5"></i><span>Logout</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="flex-1 ml-64 flex flex-col min-h-screen">
+    <header class="bg-white border-b px-8 py-4 flex items-center justify-between">
+      <div>
+        <h2 class="text-xl font-semibold">{% block heading %}Welcome, {{ user.first_name|default:user.email }}{% endblock %}</h2>
+        <p class="text-xs text-gray-500">{% block subheading %}{% now "l, d F Y" %}{% endblock %}</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <i data-lucide="bell" class="w-5 h-5 text-gray-500"></i>
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-full bg-teal-50 text-teal-800 flex items-center justify-center text-sm font-semibold">
+            {% if user.first_name %}{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}{% else %}{{ user.email|slice:":1"|upper }}{% endif %}
+          </div>
+          <span class="text-xs text-gray-500 capitalize">{{ user.role }}</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 p-8">
+      {% if messages %}
+        {% for m in messages %}
+          <div class="mb-4 p-3 rounded bg-teal-50 text-teal-800 text-sm">{{ m }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="px-8 pb-6">
+      <div class="bg-teal-50 text-teal-800 text-xs rounded-lg px-4 py-2.5">
+        AI insights are preliminary and not a diagnosis. Always consult a qualified healthcare professional for medical advice.
+      </div>
+    </footer>
+  </div>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>

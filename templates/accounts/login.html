@@ -1,0 +1,38 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Log in - MediAssist AI{% endblock %}
+{% block heading %}Welcome Back!{% endblock %}
+{% block subheading %}Sign in to continue your healthcare journey.{% endblock %}
+
+{% block form %}
+<form method="post" class="auth-form space-y-4">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {{ form.non_field_errors }}
+
+  {% for field in form %}
+  <div>
+    <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
+    {{ field }}
+    {{ field.errors }}
+  </div>
+  {% endfor %}
+
+  <div class="text-right text-sm">
+    <span class="text-gray-400" title="Coming soon">Forgot password?</span>
+  </div>
+
+  <button class="w-full bg-teal-700 hover:bg-teal-800 text-white font-medium py-3 rounded-xl">
+    Sign In &rarr;
+  </button>
+  
+</form>
+
+<p class="mt-6 text-center text-sm text-gray-500">
+  New to MediAssist AI?
+  <a href="{% url 'signup' %}" class="text-teal-700 font-semibold">Create an account</a>
+</p>
+<p class="mt-2 text-center text-sm text-gray-500">
+  Are you a physician?
+  <a href="{% url 'doctor_signup' %}" class="text-teal-700 font-semibold">Register here</a>
+</p>
+{% endblock %}

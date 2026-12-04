@@ -1,0 +1,26 @@
+{% extends "layouts/app.html" %}
+{% block content %}
+<form method="post" class="max-w-md mx-auto bg-white p-6 rounded shadow space-y-4">
+  {% csrf_token %}
+  <h1 class="text-2xl font-bold">My Profile</h1>
+
+  <div>
+    <label class="block text-sm mb-1">Email (cannot be changed)</label>
+    <input value="{{ user.email }}" disabled class="w-full border rounded p-2 bg-gray-100">
+  </div>
+  <div>
+    <label class="block text-sm mb-1">Role</label>
+    <input value="{{ user.get_role_display }}" disabled class="w-full border rounded p-2 bg-gray-100">
+  </div>
+
+  {% for field in form %}
+  <div>
+    <label class="block text-sm mb-1">{{ field.label }}</label>
+    {{ field }}
+    {{ field.errors }}
+  </div>
+  {% endfor %}
+
+  <button class="w-full bg-teal-700 text-white p-2 rounded">Save changes</button>
+</form>
+{% endblock %}

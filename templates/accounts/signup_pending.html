@@ -1,0 +1,16 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Registration submitted - MediAssist AI{% endblock %}
+{% block portal_label %}Physician registration{% endblock %}
+{% block heading %}Registration submitted{% endblock %}
+{% block subheading %}Your account is awaiting administrator approval.{% endblock %}
+
+{% block form %}
+<div class="bg-teal-50 text-teal-800 text-sm rounded-xl p-4 space-y-2">
+  <p>Thank you for registering. An administrator will verify your licence and qualifications.</p>
+  <p>You will be able to sign in once your account has been approved.</p>
+</div>
+<a href="{% url 'login' %}"
+   class="mt-6 block w-full text-center bg-teal-700 hover:bg-teal-800 text-white font-medium py-3 rounded-xl">
+  Back to sign in
+</a>
+{% endblock %}
