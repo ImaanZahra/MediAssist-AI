@@ -82,6 +82,6 @@ python manage.py runserver
 
 Team Members: Ismail Rafique, Imaan Zahra, Zainab Mobeen, Nabeezullah
 
-Supervisor: Kinza Sardar
-Co-Supervisor: Osama Tariq
-University: Univeristy of Management and Technology
+- Supervisor: Kinza Sardar
+- Co-Supervisor: Osama Tariq
+- University: University of Management and Technology
