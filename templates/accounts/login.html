@@ -1,38 +1,109 @@
 {% extends "layouts/auth.html" %}
 {% block title %}Log in - MediAssist AI{% endblock %}
+
+{% block badge %}
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-semibold tracking-wide">
+  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>
+  SECURE SIGN IN
+</span>
+{% endblock %}
+
 {% block heading %}Welcome Back!{% endblock %}
 {% block subheading %}Sign in to continue your healthcare journey.{% endblock %}
 
 {% block form %}
-<form method="post" class="auth-form space-y-4">
+<style>
+  .auth-input-wrap { position: relative; }
+  .auth-input-wrap .icon-left {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px; color: #6b7280; pointer-events: none;
+  }
+  .auth-input-wrap input[type="email"],
+  .auth-input-wrap input[type="text"],
+  .auth-input-wrap input[type="password"] {
+    width: 100%; background: #fff; border: 1px solid #d1d5db; border-radius: 12px;
+    padding: 12px 44px 12px 42px; font-size: 15px; color: #111827;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .auth-input-wrap input:focus {
+    outline: none; border-color: #14b8a6; box-shadow: 0 0 0 3px rgba(20,184,166,.2);
+  }
+  .toggle-pw {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    color: #6b7280; cursor: pointer; background: none; border: 0; padding: 0;
+  }
+  .toggle-pw:hover { color: #0f766e; }
+  .btn-signin {
+    background: linear-gradient(90deg, #0f9484, #0b6b61);
+    box-shadow: 0 6px 14px rgba(15,118,110,.25);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-signin:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(15,118,110,.35); }
+  .field-error { color: #dc2626; font-size: 13px; margin-top: 4px; }
+</style>
+
+<form method="post" class="auth-form space-y-5">
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ next }}">
-  {{ form.non_field_errors }}
+
+  {% if form.non_field_errors %}
+  <div class="rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2">
+    {{ form.non_field_errors }}
+  </div>
+  {% endif %}
 
   {% for field in form %}
   <div>
-    <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
-    {{ field }}
-    {{ field.errors }}
+    <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-800 mb-1.5">{{ field.label }}</label>
+    <div class="auth-input-wrap">
+      {% if field.field.widget.input_type == "password" %}
+      <svg class="icon-left" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 118 0v4"/></svg>
+      {% else %}
+      <svg class="icon-left" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      {% endif %}
+
+      {{ field }}
+
+      {% if field.field.widget.input_type == "password" %}
+      <button type="button" class="toggle-pw" aria-label="Show password" onclick="togglePw(this)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      {% endif %}
+    </div>
+    {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
   </div>
   {% endfor %}
 
-  <div class="text-right text-sm">
-    <span class="text-gray-400" title="Coming soon">Forgot password?</span>
+  <div class="flex items-center justify-between text-sm">
+    <label class="flex items-center gap-2 text-gray-600 cursor-pointer">
+      <input type="checkbox" name="remember_me" class="w-4 h-4 rounded border-gray-300 text-teal-700 focus:ring-teal-500">
+      Keep me signed in
+    </label>
+    <a href="#" class="text-teal-700 font-medium hover:underline" title="Coming soon">Forgot password?</a>
   </div>
 
-  <button class="w-full bg-teal-700 hover:bg-teal-800 text-white font-medium py-3 rounded-xl">
+  <button type="submit" class="btn-signin w-full text-white font-medium py-3 rounded-xl">
     Sign In &rarr;
   </button>
-  
 </form>
 
 <p class="mt-6 text-center text-sm text-gray-500">
   New to MediAssist AI?
-  <a href="{% url 'signup' %}" class="text-teal-700 font-semibold">Create an account</a>
+  <a href="{% url 'signup' %}" class="text-teal-700 font-semibold hover:underline">Create an account</a>
 </p>
 <p class="mt-2 text-center text-sm text-gray-500">
   Are you a physician?
-  <a href="{% url 'doctor_signup' %}" class="text-teal-700 font-semibold">Register here</a>
+  <a href="{% url 'doctor_signup' %}" class="text-teal-700 font-semibold hover:underline">Register here</a>
 </p>
+
+<p class="mt-10 text-center text-xs text-gray-400">
+  🔒 HIPAA Compliant • End-to-End Encrypted • Secured by MediAssist AI
+</p>
+
+<script>
+  function togglePw(btn) {
+    const input = btn.parentElement.querySelector('input');
+    input.type = input.type === 'password' ? 'text' : 'password';
+  }
+</script>
 {% endblock %}
