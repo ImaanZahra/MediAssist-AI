@@ -27,33 +27,97 @@
   <span class="bg-gray-200 text-gray-500 px-5 py-2.5 rounded-lg text-sm cursor-not-allowed" title="Coming soon">Upload &amp; Analyze (soon)</span>
 </div>
 
-<div class="bg-white border rounded-xl p-5">
-  <h3 class="font-semibold mb-3">Recent cases</h3>
-  <table class="w-full text-sm">
-    <thead>
-      <tr class="text-left text-xs text-gray-500 uppercase">
-        <th class="py-2">Case</th><th>Body region</th><th>Date</th><th>Status</th><th>Triage</th><th>Doctor</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for case in recent_cases %}
-      <tr class="border-t">
-        <td class="py-3">#{{ case.id }}</td>
-        <td>{{ case.get_body_region_display }}</td>
-        <td>{{ case.created_at|date:"d M Y" }}</td>
-        <td>{% include "dashboard/_status_badge.html" %}</td>
-        <td>{{ case.get_triage_level_display|default:"-" }}</td>
-        <td>
-            {% if case.assigned_doctor %}
-                {{ case.assigned_doctor.get_full_name|default:case.assigned_doctor.email }}
-            {% else %}-{% endif %}
-        </td>
+<div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
 
-      </tr>
-      {% empty %}
-      <tr><td colspan="6" class="py-6 text-center text-gray-400">No cases yet.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+    <!-- Header -->
+    <div class="px-6 py-5 border-b border-gray-100">
+        <h3 class="text-base font-semibold text-gray-800">
+            Recent cases
+        </h3>
+        <p class="text-xs text-gray-500 mt-1">
+            Overview of your recently submitted medical cases
+        </p>
+    </div>
+
+    <!-- Responsive Table -->
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm min-w-[850px]">
+
+            <!-- Table Header -->
+            <thead>
+                <tr class="bg-gray-50/80 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                    <th class="px-6 py-4">Case</th>
+                    <th class="px-6 py-4">Body region</th>
+                    <th class="px-6 py-4">Date</th>
+                    <th class="px-6 py-4">Status</th>
+                    <th class="px-6 py-4">Triage</th>
+                    <th class="px-6 py-4">Doctor</th>
+                </tr>
+            </thead>
+
+            <tbody class="divide-y divide-gray-100">
+
+                {% for case in recent_cases %}
+                <tr class="hover:bg-blue-50/40 transition-colors duration-200">
+
+                    <!-- Case ID -->
+                    <td class="px-6 py-4">
+                        <span class="font-semibold text-gray-800">
+                            #{{ case.id }}
+                        </span>
+                    </td>
+
+                    <!-- Body Region -->
+                    <td class="px-6 py-4 text-gray-700 font-medium">
+                        {{ case.get_body_region_display }}
+                    </td>
+
+                    <!-- Date -->
+                    <td class="px-6 py-4 text-gray-500 whitespace-nowrap">
+                        {{ case.created_at|date:"d M Y" }}
+                    </td>
+
+                    <!-- Status -->
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        {% include "dashboard/_status_badge.html" %}
+                    </td>
+
+                    <!-- Triage -->
+                    <td class="px-6 py-4">
+                        <span class="text-gray-700">
+                            {{ case.get_triage_level_display|default:"-" }}
+                        </span>
+                    </td>
+
+                    <!-- Doctor -->
+                    <td class="px-6 py-4 text-gray-600">
+                        {% if case.assigned_doctor %}
+                            {{ case.assigned_doctor.get_full_name|default:case.assigned_doctor.email }}
+                        {% else %}
+                            <span class="text-gray-400">Not assigned</span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center">
+                        <div class="flex flex-col items-center gap-2">
+                            <span class="text-gray-400 text-sm">
+                                No cases yet.
+                            </span>
+                            <span class="text-xs text-gray-400">
+                                Your submitted cases will appear here.
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
 </div>
 {% endblock %}
