@@ -16,7 +16,7 @@ ROLE_TEMPLATES = {
 
 REVIEWED = [Case.Status.APPROVED, Case.Status.MODIFIED, Case.Status.REJECTED]
 
-
+@never_cache
 @login_required
 def home(request):
     role = request.user.role

@@ -24,8 +24,7 @@
     <h3 class="text-xl font-semibold mt-1">Understand your X-ray, better.</h3>
     <p class="text-sm text-gray-600 mt-1">Upload an X-ray for preliminary insights to discuss with your doctor.</p>
   </div>
-  <span class="bg-gray-200 text-gray-500 px-5 py-2.5 rounded-lg text-sm cursor-not-allowed" title="Coming soon">Upload &amp; Analyze (soon)</span>
-</div>
+  <a href="{% url 'cases:submit' %}" class="bg-teal-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-teal-700">Upload &amp; Analyze</a></div>
 
 <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
 
@@ -62,9 +61,9 @@
 
                     <!-- Case ID -->
                     <td class="px-6 py-4">
-                        <span class="font-semibold text-gray-800">
+                        <a href="{% url 'cases:detail' case.pk %}" class="font-semibold text-teal-700 hover:underline">
                             #{{ case.id }}
-                        </span>
+                        </a>
                     </td>
 
                     <!-- Body Region -->

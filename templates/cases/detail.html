@@ -1,0 +1,16 @@
+{% extends "layouts/app.html" %}
+{% block title %}Case #{{ case.pk }}{% endblock %}
+{% block heading %}Case #{{ case.pk }}{% endblock %}
+
+{% block content %}
+<div class="bg-white border border-blue-100 rounded-2xl p-6 shadow-sm space-y-4">
+  <p><span class="font-semibold">Body region:</span> {{ case.get_body_region_display }}</p>
+  <p><span class="font-semibold">Status:</span> {{ case.get_status_display }}</p>
+  <p><span class="font-semibold">Symptoms:</span> {{ case.symptoms|default:"None provided" }}</p>
+  <div class="flex flex-wrap gap-4">
+    {% for img in case.images.all %}
+      <img src="{% url 'cases:image' img.pk %}" alt="X-ray" class="max-w-sm rounded-xl border border-slate-200">
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
