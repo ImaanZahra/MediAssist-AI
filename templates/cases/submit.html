@@ -1,0 +1,38 @@
+{% extends "layouts/app.html" %}
+{% block title %}Upload X-ray{% endblock %}
+{% block heading %}Upload an X-ray{% endblock %}
+
+{% block content %}
+<div class="max-w-xl bg-white border border-blue-100 rounded-2xl p-6 shadow-sm">
+  <form method="post" enctype="multipart/form-data" class="space-y-5">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <div>
+      <label class="block text-sm font-medium text-slate-600 mb-1">Body region</label>
+      <select name="body_region" class="w-full border border-slate-200 rounded-xl px-3 py-2">
+        <option value="">Select...</option>
+        {% for value, label in form.fields.body_region.choices %}
+          <option value="{{ value }}" {% if form.body_region.value == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <p class="text-sm text-red-600">{{ form.body_region.errors }}</p>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-slate-600 mb-1">Symptoms (optional)</label>
+      {{ form.symptoms }}
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-slate-600 mb-1">X-ray image (JPG or PNG, max 10 MB)</label>
+      {{ form.image }}
+      <p class="text-sm text-red-600">{{ form.image.errors }}</p>
+    </div>
+
+    <button type="submit" class="bg-teal-600 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-teal-700">
+      Upload
+    </button>
+  </form>
+</div>
+{% endblock %}

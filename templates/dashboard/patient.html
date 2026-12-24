@@ -105,13 +105,12 @@
 
         </div>
 
-        <!-- Disabled Button -->
+        <!-- Upload Button -->
         <div class="shrink-0">
-            <span class="inline-flex items-center gap-2 bg-slate-200 text-slate-500 px-5 py-3 rounded-xl text-sm font-semibold cursor-not-allowed"
-                  title="Coming soon">
+            <a href="{% url 'cases:submit' %}"
+               class="inline-flex items-center gap-2 bg-teal-600 text-white px-5 py-3 rounded-xl text-sm font-semibold hover:bg-teal-700">
                 Upload &amp; Analyze
-                <span class="bg-white/70 px-2 py-1 rounded-md text-xs">Soon</span>
-            </span>
+            </a>
         </div>
 
     </div>

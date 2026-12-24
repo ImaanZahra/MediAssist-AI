@@ -1,5 +1,7 @@
 from django.conf import settings
 from django.db import models
+import os
+import uuid
 
 
 class Case(models.Model):
@@ -56,3 +58,17 @@ class Case(models.Model):
 
     def __str__(self):
         return f"Case #{self.pk} - {self.patient} - {self.get_body_region_display()}"
+
+def xray_upload_path(instance, filename):
+    ext = os.path.splitext(filename)[1].lower()
+    return f"xrays/{instance.case.patient_id}/{uuid.uuid4().hex}{ext}"
+
+
+class XRayImage(models.Model):
+    case = models.ForeignKey(Case, on_delete=models.CASCADE, related_name="images")
+    image = models.ImageField(upload_to=xray_upload_path)
+    original_name = models.CharField(max_length=255)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"X-ray {self.pk} for case #{self.case_id}"
