@@ -25,9 +25,9 @@ def submit_case(request):
                 body_region=form.cleaned_data["body_region"],
                 symptoms=form.cleaned_data["symptoms"],
             )
-            f = form.cleaned_data["image"]
-            XRayImage.objects.create(case=case, image=f, original_name=f.name)
-        messages.success(request, "Your X-ray was uploaded.")
+            for f in form.cleaned_data["images"]:
+                XRayImage.objects.create(case=case, image=f, original_name=f.name)
+        messages.success(request, "Your X-ray images were uploaded.")
         return redirect("cases:detail", pk=case.pk)
     return render(request, "cases/submit.html", {"form": form})
 

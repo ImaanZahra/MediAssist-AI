@@ -9,7 +9,7 @@
   <p><span class="font-semibold">Symptoms:</span> {{ case.symptoms|default:"None provided" }}</p>
   <div class="flex flex-wrap gap-4">
     {% for img in case.images.all %}
-      <img src="{% url 'cases:image' img.pk %}" alt="X-ray" class="max-w-sm rounded-xl border border-slate-200">
+      <img src="{% url 'cases:xray_file' img.pk %}" alt="X-ray {{ forloop.counter }}">
     {% endfor %}
   </div>
 </div>
