@@ -26,12 +26,15 @@
 
     <div>
       <label class="block text-sm font-medium text-slate-600 mb-1">X-ray image (JPG or PNG, max 10 MB)</label>
-      {{ form.image }}
-      {% if form.image.errors %}
+      {{ form.images }}
+      <p class="mt-1 text-xs text-gray-500">
+        You can select up to 5 images (JPG or PNG, max 10 MB each).
+      </p>
+      {% if form.images.errors %}
       <div class="mt-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
         <p class="font-semibold mb-1">This X-ray can't be accepted:</p>
         <ul class="list-disc ml-5 space-y-1">
-          {% for error in form.image.errors %}<li>{{ error }}</li>{% endfor %}
+          {% for error in form.images.errors %}<li>{{ error }}</li>{% endfor %}
         </ul>
       </div>
       {% endif %}
