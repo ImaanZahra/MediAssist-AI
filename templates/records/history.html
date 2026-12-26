@@ -1,0 +1,59 @@
+{% extends "layouts/app.html" %}
+{% block title %}Surgeries and family history{% endblock %}
+{% block heading %}Surgeries and family history{% endblock %}
+
+{% block content %}
+<div class="grid gap-6 md:grid-cols-2">
+  <section class="bg-white border border-blue-100 rounded-2xl p-6 shadow-sm">
+    <h2 class="font-semibold text-lg mb-3">Previous surgeries</h2>
+    <ul class="space-y-2 mb-5">
+      {% for s in surgeries %}
+      <li class="flex justify-between items-start border-b border-slate-100 pb-2">
+        <div>
+          <p class="font-medium">{{ s.title }}{% if s.year %} ({{ s.year }}){% endif %}</p>
+          {% if s.notes %}<p class="text-sm text-slate-500">{{ s.notes }}</p>{% endif %}
+        </div>
+        <form method="post" action="{% url 'records:delete_history' s.pk %}">
+          {% csrf_token %}
+          <button class="text-sm text-red-600">Remove</button>
+        </form>
+      </li>
+      {% empty %}
+      <li class="text-sm text-slate-500">No surgeries added yet.</li>
+      {% endfor %}
+    </ul>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      <input type="hidden" name="kind" value="surgery">
+      {{ surgery_form.as_p }}
+      <button class="bg-teal-600 text-white px-4 py-2 rounded-xl font-semibold hover:bg-teal-700">Add surgery</button>
+    </form>
+  </section>
+
+  <section class="bg-white border border-blue-100 rounded-2xl p-6 shadow-sm">
+    <h2 class="font-semibold text-lg mb-3">Family history</h2>
+    <ul class="space-y-2 mb-5">
+      {% for f in family %}
+      <li class="flex justify-between items-start border-b border-slate-100 pb-2">
+        <div>
+          <p class="font-medium">{{ f.title }} <span class="text-slate-500">({{ f.relation }})</span></p>
+          {% if f.notes %}<p class="text-sm text-slate-500">{{ f.notes }}</p>{% endif %}
+        </div>
+        <form method="post" action="{% url 'records:delete_history' f.pk %}">
+          {% csrf_token %}
+          <button class="text-sm text-red-600">Remove</button>
+        </form>
+      </li>
+      {% empty %}
+      <li class="text-sm text-slate-500">No family history added yet.</li>
+      {% endfor %}
+    </ul>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      <input type="hidden" name="kind" value="family">
+      {{ family_form.as_p }}
+      <button class="bg-teal-600 text-white px-4 py-2 rounded-xl font-semibold hover:bg-teal-700">Add entry</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
