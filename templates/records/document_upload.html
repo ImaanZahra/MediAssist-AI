@@ -1,0 +1,14 @@
+{% extends "layouts/app.html" %}
+{% block title %}Upload document{% endblock %}
+{% block heading %}Upload a lab report or prescription{% endblock %}
+
+{% block content %}
+<div class="max-w-xl bg-white border border-blue-100 rounded-2xl p-6 shadow-sm">
+  <form method="post" enctype="multipart/form-data" class="space-y-4">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <p class="text-xs text-gray-500">PDF, JPG or PNG, max 10 MB.</p>
+    <button type="submit" class="bg-teal-600 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-teal-700">Upload</button>
+  </form>
+</div>
+{% endblock %}

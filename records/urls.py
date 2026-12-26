@@ -15,4 +15,8 @@ urlpatterns = [
     path("privacy/revoke/<int:doctor_id>/", views.revoke_access, name="revoke_access"),
     path("shared/", views.shared_patients, name="shared_patients"),
     path("patient/<int:patient_id>/", views.patient_history, name="patient_history"),
+        path("vault/", views.vault, name="vault"),
+    path("documents/upload/", views.upload_document, name="upload_document"),
+    path("documents/<int:pk>/", views.document_detail, name="document_detail"),
+    path("documents/<int:pk>/file/", views.document_file, name="document_file"),
 ]
