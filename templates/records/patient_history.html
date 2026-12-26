@@ -1,0 +1,36 @@
+{% extends "layouts/app.html" %}
+{% block title %}Medical history{% endblock %}
+{% block heading %}Medical history: {{ patient.get_full_name|default:patient.email }}{% endblock %}
+
+{% block content %}
+<div class="grid gap-6 md:grid-cols-2">
+  <section class="bg-white border border-blue-100 rounded-2xl p-6 shadow-sm">
+    <h2 class="font-semibold mb-2">Allergies</h2>
+    <ul class="text-sm space-y-1">
+      {% for a in allergies %}<li>{{ a.name }} - {{ a.get_severity_display }}{% if a.reaction %} ({{ a.reaction }}){% endif %}</li>
+      {% empty %}<li class="text-slate-500">None recorded.</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="bg-white border border-blue-100 rounded-2xl p-6 shadow-sm">
+    <h2 class="font-semibold mb-2">Medications</h2>
+    <ul class="text-sm space-y-1">
+      {% for m in medications %}<li>{{ m.name }}{% if m.dosage %} - {{ m.dosage }}{% endif %}{% if m.frequency %}, {{ m.frequency }}{% endif %}</li>
+      {% empty %}<li class="text-slate-500">None recorded.</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="bg-white border border-blue-100 rounded-2xl p-6 shadow-sm">
+    <h2 class="font-semibold mb-2">Previous surgeries</h2>
+    <ul class="text-sm space-y-1">
+      {% for s in surgeries %}<li>{{ s.title }}{% if s.year %} ({{ s.year }}){% endif %}</li>
+      {% empty %}<li class="text-slate-500">None recorded.</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="bg-white border border-blue-100 rounded-2xl p-6 shadow-sm">
+    <h2 class="font-semibold mb-2">Family history</h2>
+    <ul class="text-sm space-y-1">
+      {% for f in family %}<li>{{ f.title }} ({{ f.relation }})</li>
+      {% empty %}<li class="text-slate-500">None recorded.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

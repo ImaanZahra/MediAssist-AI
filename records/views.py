@@ -1,11 +1,16 @@
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from .forms import AllergyForm, MedicationForm
-from .models import Allergy, Medication
+from cases.models import Case
+from .forms import AllergyForm, MedicationForm, SurgeryForm, FamilyHistoryForm
+from .models import Allergy, Medication, HistoryEntry, AccessGrant
+
+User = get_user_model()
 
 
 @never_cache
@@ -59,3 +64,117 @@ def delete_medication(request, pk):
     get_object_or_404(Medication, pk=pk, patient=request.user).delete()
     messages.success(request, "Medication removed.")
     return redirect("records:medical_info")
+def can_view_history(viewer, patient):
+    if viewer == patient:
+        return True
+    if viewer.role != "doctor" or not viewer.is_approved:
+        return False
+    return (
+        AccessGrant.objects.filter(patient=patient, doctor=viewer).exists()
+        or Case.objects.filter(patient=patient, assigned_doctor=viewer).exists()
+    )
+
+
+@never_cache
+@login_required
+def history(request):
+    if request.user.role != "patient":
+        messages.error(request, "Only patients can manage their history.")
+        return redirect("dashboard:home")
+
+    surgery_form = SurgeryForm(prefix="s")
+    family_form = FamilyHistoryForm(prefix="f")
+
+    if request.method == "POST":
+        kind = request.POST.get("kind")
+        if kind == "surgery":
+            surgery_form = SurgeryForm(request.POST, prefix="s")
+            form, label = surgery_form, "Surgery"
+            entry_kind = HistoryEntry.Kind.SURGERY
+        elif kind == "family":
+            family_form = FamilyHistoryForm(request.POST, prefix="f")
+            form, label = family_form, "Family history entry"
+            entry_kind = HistoryEntry.Kind.FAMILY
+        else:
+            return redirect("records:history")
+        if form.is_valid():
+            obj = form.save(commit=False)
+            obj.patient = request.user
+            obj.kind = entry_kind
+            obj.save()
+            messages.success(request, f"{label} added.")
+            return redirect("records:history")
+
+    entries = HistoryEntry.objects.filter(patient=request.user)
+    return render(request, "records/history.html", {
+        "surgeries": entries.filter(kind=HistoryEntry.Kind.SURGERY),
+        "family": entries.filter(kind=HistoryEntry.Kind.FAMILY),
+        "surgery_form": surgery_form,
+        "family_form": family_form,
+    })
+
+
+@login_required
+@require_POST
+def delete_history(request, pk):
+    get_object_or_404(HistoryEntry, pk=pk, patient=request.user).delete()
+    messages.success(request, "Entry removed.")
+    return redirect("records:history")
+
+
+@never_cache
+@login_required
+def privacy(request):
+    if request.user.role != "patient":
+        messages.error(request, "Only patients can manage privacy settings.")
+        return redirect("dashboard:home")
+    doctors = User.objects.filter(role="doctor", is_approved=True).select_related("doctor_profile")
+    granted_ids = set(
+        AccessGrant.objects.filter(patient=request.user).values_list("doctor_id", flat=True)
+    )
+    return render(request, "records/privacy.html", {"doctors": doctors, "granted_ids": granted_ids})
+
+
+@login_required
+@require_POST
+def grant_access(request, doctor_id):
+    if request.user.role != "patient":
+        raise Http404
+    doctor = get_object_or_404(User, pk=doctor_id, role="doctor", is_approved=True)
+    AccessGrant.objects.get_or_create(patient=request.user, doctor=doctor)
+    messages.success(request, "Access granted.")
+    return redirect("records:privacy")
+
+
+@login_required
+@require_POST
+def revoke_access(request, doctor_id):
+    AccessGrant.objects.filter(patient=request.user, doctor_id=doctor_id).delete()
+    messages.success(request, "Access revoked.")
+    return redirect("records:privacy")
+
+
+@never_cache
+@login_required
+def shared_patients(request):
+    if request.user.role != "doctor":
+        messages.error(request, "Only doctors can view shared records.")
+        return redirect("dashboard:home")
+    grants = AccessGrant.objects.filter(doctor=request.user).select_related("patient")
+    return render(request, "records/shared_patients.html", {"grants": grants})
+
+
+@never_cache
+@login_required
+def patient_history(request, patient_id):
+    patient = get_object_or_404(User, pk=patient_id, role="patient")
+    if not can_view_history(request.user, patient):
+        raise Http404
+    entries = HistoryEntry.objects.filter(patient=patient)
+    return render(request, "records/patient_history.html", {
+        "patient": patient,
+        "allergies": Allergy.objects.filter(patient=patient),
+        "medications": Medication.objects.filter(patient=patient),
+        "surgeries": entries.filter(kind=HistoryEntry.Kind.SURGERY),
+        "family": entries.filter(kind=HistoryEntry.Kind.FAMILY),
+    })

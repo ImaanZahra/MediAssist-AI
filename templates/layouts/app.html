@@ -10,6 +10,7 @@
 <body class="bg-gray-50 text-gray-800">
 <div class="flex min-h-screen">
 
+
   <aside class="w-64 bg-white border-r flex flex-col fixed inset-y-0 left-0">
     <div class="px-5 py-5 flex items-center gap-2">
       <div class="w-9 h-9 rounded-lg bg-teal-700 text-white flex items-center justify-center">
@@ -18,22 +19,30 @@
       <span class="font-bold text-lg">MediAssist <span class="text-teal-700">AI</span></span>
     </div>
 
+
     <nav class="px-3 flex-1 overflow-y-auto space-y-1">
       {% url 'dashboard:home' as home_url %}
       {% url 'profile' as profile_url %}
       {% url 'records:medical_info' as medinfo_url %}
+      {% url 'records:history' as history_url %}
+      {% url 'records:privacy' as privacy_url %}
+      {% url 'records:shared_patients' as shared_url %}
+
 
       {% if user.role == 'doctor' %}
         <p class="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wide text-gray-400">Clinical work</p>
         {% include "layouts/_nav_item.html" with label="Dashboard" icon="layout-grid" href=home_url active=on_home %}
         {% include "layouts/_nav_item.html" with label="Review Queue" icon="list-checks" %}
         {% include "layouts/_nav_item.html" with label="Patients" icon="users" %}
+        {% include "layouts/_nav_item.html" with label="Shared Patient Records" icon="folder-open" href=shared_url %}
         {% include "layouts/_nav_item.html" with label="Reports" icon="file-text" %}
         {% include "layouts/_nav_item.html" with label="Notifications" icon="bell" %}
       {% else %}
         <p class="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wide text-gray-400">Your health</p>
         {% include "layouts/_nav_item.html" with label="Dashboard" icon="layout-grid" href=home_url active=on_home %}
         {% include "layouts/_nav_item.html" with label="Allergies & Meds" icon="pill" href=medinfo_url %}
+        {% include "layouts/_nav_item.html" with label="Surgeries & Family History" icon="history" href=history_url %}
+        {% include "layouts/_nav_item.html" with label="Privacy Settings" icon="shield-check" href=privacy_url %}
         {% include "layouts/_nav_item.html" with label="X-ray Analysis" icon="scan" %}
         {% include "layouts/_nav_item.html" with label="AI Reports" icon="file-text" %}
         {% include "layouts/_nav_item.html" with label="Medical Records" icon="folder" %}
@@ -42,6 +51,7 @@
         {% include "layouts/_nav_item.html" with label="Notifications" icon="bell" %}
       {% endif %}
     </nav>
+
 
     <div class="px-3 py-3 border-t space-y-1">
       {% include "layouts/_nav_item.html" with label="My Profile" icon="user" href=profile_url active=on_profile %}
@@ -53,6 +63,7 @@
       </form>
     </div>
   </aside>
+
 
   <div class="flex-1 ml-64 flex flex-col min-h-screen">
     <header class="bg-white border-b px-8 py-4 flex items-center justify-between">
@@ -71,6 +82,7 @@
       </div>
     </header>
 
+
     <main class="flex-1 p-8">
       {% if messages %}
         {% for m in messages %}
@@ -79,6 +91,7 @@
       {% endif %}
       {% block content %}{% endblock %}
     </main>
+
 
     <footer class="px-8 pb-6">
       <div class="bg-teal-50 text-teal-800 text-xs rounded-lg px-4 py-2.5">

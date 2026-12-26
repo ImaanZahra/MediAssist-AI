@@ -1,7 +1,8 @@
 from django import forms
+from datetime import date
+from .models import Allergy, Medication, HistoryEntry
 
-from .models import Allergy, Medication
-
+INPUT = "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
 CSS = "w-full border rounded-lg p-2 text-sm"
 
 
@@ -32,3 +33,37 @@ class MedicationForm(StyledModelForm):
             "frequency": forms.TextInput(attrs={"placeholder": "e.g. Twice daily"}),
             "notes": forms.Textarea(attrs={"rows": 2}),
         }
+        INPUT = "w-full border border-slate-200 rounded-xl px-3 py-2"
+
+
+class _Styled:
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for f in self.fields.values():
+            f.widget.attrs.setdefault("class", INPUT)
+
+
+class SurgeryForm(_Styled, forms.ModelForm):
+    class Meta:
+        model = HistoryEntry
+        fields = ["title", "year", "notes"]
+        labels = {"title": "Surgery / procedure", "year": "Year"}
+        widgets = {"notes": forms.Textarea(attrs={"rows": 2})}
+
+    def clean_year(self):
+        y = self.cleaned_data.get("year")
+        if y is not None and not (1900 <= y <= date.today().year):
+            raise forms.ValidationError("Enter a valid year.")
+        return y
+
+
+class FamilyHistoryForm(_Styled, forms.ModelForm):
+    class Meta:
+        model = HistoryEntry
+        fields = ["title", "relation", "notes"]
+        labels = {"title": "Condition", "relation": "Family member (e.g. Mother)"}
+        widgets = {"notes": forms.Textarea(attrs={"rows": 2})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["relation"].required = True

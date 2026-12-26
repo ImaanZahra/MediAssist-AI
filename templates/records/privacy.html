@@ -1,0 +1,37 @@
+{% extends "layouts/app.html" %}
+{% block title %}Privacy settings{% endblock %}
+{% block heading %}Who can see my medical history{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl bg-white border border-blue-100 rounded-2xl p-6 shadow-sm">
+  <p class="text-sm text-slate-600 mb-4">
+    Only doctors you allow below (and the doctor assigned to one of your cases) can view your
+    allergies, medications, surgeries and family history. You can remove access at any time.
+  </p>
+  <ul class="divide-y divide-slate-100">
+    {% for d in doctors %}
+    <li class="flex items-center justify-between py-3">
+      <div>
+        <p class="font-medium">Dr. {{ d.get_full_name|default:d.email }}</p>
+        {% if d.doctor_profile %}
+        <p class="text-sm text-slate-500">{{ d.doctor_profile.specialization }}</p>
+        {% endif %}
+      </div>
+      {% if d.pk in granted_ids %}
+      <form method="post" action="{% url 'records:revoke_access' d.pk %}">
+        {% csrf_token %}
+        <button class="px-3 py-1.5 rounded-xl border border-red-300 text-red-600 text-sm">Revoke access</button>
+      </form>
+      {% else %}
+      <form method="post" action="{% url 'records:grant_access' d.pk %}">
+        {% csrf_token %}
+        <button class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-sm hover:bg-teal-700">Grant access</button>
+      </form>
+      {% endif %}
+    </li>
+    {% empty %}
+    <li class="py-3 text-sm text-slate-500">No approved doctors are available yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}
