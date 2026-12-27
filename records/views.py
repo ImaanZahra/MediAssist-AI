@@ -7,8 +7,11 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from cases.models import Case
-from .forms import AllergyForm, MedicationForm, SurgeryForm, FamilyHistoryForm
-from .models import Allergy, Medication, HistoryEntry, AccessGrant
+from django.http import FileResponse, Http404
+from django.urls import reverse
+from .forms import (AllergyForm, MedicationForm, SurgeryForm, FamilyHistoryForm,
+                    DocumentUploadForm)
+from .models import (Allergy, Medication, HistoryEntry, AccessGrant, MedicalDocument)
 
 User = get_user_model()
 
@@ -178,3 +181,66 @@ def patient_history(request, patient_id):
         "surgeries": entries.filter(kind=HistoryEntry.Kind.SURGERY),
         "family": entries.filter(kind=HistoryEntry.Kind.FAMILY),
     })
+@never_cache
+@login_required
+def upload_document(request):
+    if request.user.role != "patient":
+        messages.error(request, "Only patients can upload documents.")
+        return redirect("dashboard:home")
+    form = DocumentUploadForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        doc = form.save(commit=False)
+        doc.patient = request.user
+        doc.original_name = form.cleaned_data["file"].name
+        doc.save()
+        messages.success(request, "Document uploaded to your medical record.")
+        return redirect("records:vault")
+    return render(request, "records/document_upload.html", {"form": form})
+
+
+@never_cache
+@login_required
+def vault(request):
+    if request.user.role != "patient":
+        messages.error(request, "Only patients have a record list.")
+        return redirect("dashboard:home")
+    items = []
+    for c in Case.objects.filter(patient=request.user):
+        items.append({
+            "kind": "X-ray case",
+            "title": f"Case #{c.pk} - {c.get_body_region_display()}",
+            "status": c.get_status_display(),
+            "date": c.created_at,
+            "url": reverse("cases:detail", args=[c.pk]),
+        })
+    for d in MedicalDocument.objects.filter(patient=request.user):
+        items.append({
+            "kind": d.get_doc_type_display(),
+            "title": d.title,
+            "status": "",
+            "date": d.uploaded_at,
+            "url": reverse("records:document_detail", args=[d.pk]),
+        })
+    items.sort(key=lambda i: i["date"], reverse=True)
+    return render(request, "records/vault.html", {"items": items})
+
+
+def _get_document_or_404(user, pk):
+    doc = get_object_or_404(MedicalDocument.objects.select_related("patient"), pk=pk)
+    if not can_view_history(user, doc.patient):
+        raise Http404
+    return doc
+
+
+@never_cache
+@login_required
+def document_detail(request, pk):
+    doc = _get_document_or_404(request.user, pk)
+    return render(request, "records/document_detail.html", {"doc": doc})
+
+
+@never_cache
+@login_required
+def document_file(request, pk):
+    doc = _get_document_or_404(request.user, pk)
+    return FileResponse(doc.file.open("rb"), filename=doc.original_name)

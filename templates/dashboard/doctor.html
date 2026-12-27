@@ -78,9 +78,9 @@
           <div class="flex justify-between text-xs text-gray-600 mb-1">
             <span>{{ b.label }}</span><span>{{ b.count }}</span>
           </div>
-          <div class="h-2 bg-gray-100 rounded-full">
-            <div class="h-2 rounded-full {{ b.color }}" style="width: {{ b.percent }}%"></div>
-          </div>
+          <meter value="{{ b.percent }}" min="0" max="100"
+            class="w-full h-2 rounded-full {{ b.color }}"
+            aria-label="{{ b.label }}"></meter>
         </div>
         {% endfor %}
       </div>

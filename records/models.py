@@ -1,5 +1,7 @@
 from django.conf import settings
 from django.db import models
+import uuid
+import os
 
 
 class Allergy(models.Model):
@@ -79,3 +81,34 @@ class AccessGrant(models.Model):
 
     def __str__(self):
         return f"{self.patient} -> {self.doctor}"
+
+def document_upload_path(instance, filename):
+    ext = os.path.splitext(filename)[1].lower()
+    return f"documents/{instance.patient_id}/{uuid.uuid4().hex}{ext}"
+
+
+class MedicalDocument(models.Model):
+    class DocType(models.TextChoices):
+        LAB_REPORT = "lab_report", "Laboratory report"
+        PRESCRIPTION = "prescription", "Prescription"
+        OTHER = "other", "Other"
+
+    patient = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="documents"
+    )
+    doc_type = models.CharField(max_length=20, choices=DocType.choices)
+    title = models.CharField(max_length=150)
+    file = models.FileField(upload_to=document_upload_path)
+    original_name = models.CharField(max_length=255)
+    notes = models.TextField(blank=True)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-uploaded_at"]
+
+    def __str__(self):
+        return f"{self.get_doc_type_display()}: {self.title} ({self.patient})"
+
+    @property
+    def is_image(self):
+        return self.original_name.lower().endswith((".jpg", ".jpeg", ".png"))

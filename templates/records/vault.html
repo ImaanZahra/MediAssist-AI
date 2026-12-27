@@ -1,0 +1,25 @@
+{% extends "layouts/app.html" %}
+{% block title %}My records{% endblock %}
+{% block heading %}My medical records{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl bg-white border border-blue-100 rounded-2xl p-6 shadow-sm">
+  <div class="flex gap-3 mb-4">
+    <a href="{% url 'records:upload_document' %}" class="bg-teal-600 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-teal-700">Upload document</a>
+    <a href="{% url 'cases:submit' %}" class="border border-teal-600 text-teal-700 px-4 py-2 rounded-xl text-sm font-semibold">Upload X-ray</a>
+  </div>
+  <ul class="divide-y divide-slate-100">
+    {% for i in items %}
+    <li class="py-3 flex items-center justify-between">
+      <div>
+        <a href="{{ i.url }}" class="font-medium text-teal-700 hover:underline">{{ i.title }}</a>
+        <p class="text-sm text-slate-500">{{ i.kind }}{% if i.status %} - {{ i.status }}{% endif %}</p>
+      </div>
+      <span class="text-sm text-slate-500">{{ i.date|date:"d M Y, H:i" }}</span>
+    </li>
+    {% empty %}
+    <li class="py-3 text-sm text-slate-500">No records yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

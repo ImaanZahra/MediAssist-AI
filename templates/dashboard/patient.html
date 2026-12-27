@@ -116,6 +116,28 @@
     </div>
 </div>
 
+<!-- Medical Records Links -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
+
+    <a href="{% url 'records:vault' %}"
+       class="bg-white border border-blue-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition duration-300 flex items-center justify-between">
+        <div>
+            <p class="font-bold text-slate-800">My records</p>
+            <p class="text-sm text-slate-500 mt-1">View your X-rays, reports and prescriptions</p>
+        </div>
+        <span class="text-teal-600 font-semibold text-sm">Open &rarr;</span>
+    </a>
+
+    <a href="{% url 'records:upload_document' %}"
+       class="bg-white border border-blue-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition duration-300 flex items-center justify-between">
+        <div>
+            <p class="font-bold text-slate-800">Upload lab report / prescription</p>
+            <p class="text-sm text-slate-500 mt-1">Add a document to your records</p>
+        </div>
+        <span class="text-teal-600 font-semibold text-sm">Upload &rarr;</span>
+    </a>
+
+</div>
 
 <!-- Recent Cases -->
 <div class="bg-white border border-blue-100 rounded-2xl shadow-sm overflow-hidden">
